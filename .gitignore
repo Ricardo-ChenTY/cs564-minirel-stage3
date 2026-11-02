@@ -1,0 +1,12 @@
+# Local compiler and test outputs
+*.o
+testbuf
+testbuf.pure
+test.[0-9]*
+core
+*.dSYM/
+
+# Editor and macOS temporary files
+.DS_Store
+*~
+*.bak
