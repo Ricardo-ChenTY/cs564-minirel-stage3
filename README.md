@@ -6,8 +6,8 @@ Private team repository for the dual-policy buffer manager assignment.
 
 | Part | Scope | Status |
 | --- | --- | --- |
-| A — Ricardo-ChenTY | `readPage`, `unPinPage`, `allocPage`, `flushFile`, destructor | Implemented and reviewed with the completed allocator |
-| B — Damaolucky | Standard Clock and Enhanced Second-Chance in `allocBuf`; compile-time policy selection | Implemented and locally validated |
+| A — Ricardo-ChenTY - Tianyi Chen | `readPage`, `unPinPage`, `allocPage`, `flushFile`, destructor | Implemented and reviewed with the completed allocator |
+| B — Damaolucky - Hua Zhou | Standard Clock and Enhanced Second-Chance in `allocBuf`; compile-time policy selection | Implemented and locally validated |
 | C | Final integration review, empirical evaluation report, team information and submission packaging | Pending |
 
 This Part B contribution updates only `buf.C` and this README. Both replacement policies are implemented in the same `buf.C`. The five Part A methods, `buf.h`, the supporting I/O/hash/page implementations, the supplied makefile and `testbuf.C` are unchanged.
