@@ -1,6 +1,6 @@
 // Minirel buffer manager.
 // Part A: page access, pinning, allocation, file flushing, and cleanup.
-// Part B supplies the replacement policies in allocBuf().
+// Part B: Standard Clock by default; -DENHANCED_CLOCK selects Enhanced Clock.
 
 #include <memory.h>
 #include <unistd.h>
@@ -77,14 +77,102 @@ BufMgr::~BufMgr() {
 }
 
 
-const Status BufMgr::allocBuf(int & frame) 
+// Return a reusable frame in frame, using the selected replacement policy.
+// Skip pinned pages, write dirty victims before removing their hash entries,
+// and leave frame unchanged on failure. Only successful writebacks are counted.
+const Status BufMgr::allocBuf(int & frame)
 {
+    if (numBufs <= 0)
+        return BUFFEREXCEEDED;
 
+    int victim = -1;
 
+#ifdef ENHANCED_CLOCK
+    // The starter hand denotes the last examined frame. Advance once so
+    // a new pool (hand == numBufs - 1) starts at frame 0, like Standard Clock.
+    advanceClock();
+    // A complete Pass 2 clears reference bits. A second pair of passes then
+    // finds a victim if any frame is unpinned: at most four complete sweeps.
+    for (int round = 0; round < 2 && victim == -1; ++round) {
+        bool hasUnpinned = false;
 
+        // Pass 1: prefer an unused frame or an unpinned (0,0) page.
+        // Do not clear reference bits in this pass.
+        for (int scanned = 0; scanned < numBufs; ++scanned) {
+            const BufDesc& desc = bufTable[clockHand];
+            if (!desc.valid ||
+                (desc.pinCnt == 0 && !desc.refbit && !desc.dirty)) {
+                victim = clockHand;
+                break;
+            }
+            if (desc.pinCnt == 0)
+                hasUnpinned = true;
+            advanceClock();
+        }
+        if (victim != -1)
+            break;
+        if (!hasUnpinned)
+            return BUFFEREXCEEDED;
 
+        // Pass 2: test the existing (refbit,dirty) pair for (0,1), THEN
+        // clear refbit on skipped frames. A (1,1) page gets a second chance.
+        // A full sweep returns the hand to this pass's starting position.
+        for (int scanned = 0; scanned < numBufs; ++scanned) {
+            BufDesc& desc = bufTable[clockHand];
+            if (desc.pinCnt == 0 && !desc.refbit && desc.dirty) {
+                victim = clockHand;
+                break;
+            }
+            desc.refbit = false;
+            advanceClock();
+        }
+    }
+#else
+    // The first sweep gives referenced pages a second chance. If a free
+    // frame exists, the second sweep must find one; otherwise all are pinned.
+    for (int round = 0; round < 2 && victim == -1; ++round) {
+        for (int scanned = 0; scanned < numBufs; ++scanned) {
+            advanceClock();
+            BufDesc& desc = bufTable[clockHand];
+            if (!desc.valid) {
+                victim = clockHand;
+                break;
+            }
+            if (desc.refbit) {
+                desc.refbit = false;
+                continue;
+            }
+            if (desc.pinCnt == 0) {
+                victim = clockHand;
+                break;
+            }
+        }
+    }
+#endif
 
+    if (victim == -1)
+        return BUFFEREXCEEDED;
 
+    // Shared eviction path: preserve the old page and mapping if writeback
+    // fails, so the caller can retry without losing dirty data.
+    BufDesc& desc = bufTable[victim];
+    if (desc.valid) {
+        if (desc.dirty) {
+            Status status = desc.file->writePage(desc.pageNo, &bufPool[victim]);
+            if (status != OK)
+                return status;
+            ++bufStats.diskwrites;
+            desc.dirty = false;
+        }
+        Status status = hashTable->remove(desc.file, desc.pageNo);
+        if (status != OK)
+            return status;
+    }
+    desc.Clear();
+    // The supplied Clear() does not reset refbit.
+    desc.refbit = false;
+    frame = victim;
+    return OK;
 }
 
 	
