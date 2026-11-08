@@ -1,0 +1,15 @@
+standard,sequential,4,12000,12000,0,0
+standard,hot,4,12000,4,0,4
+standard,scan_pollution,4,12000,6896,3858,3860
+standard,mixed,4,12000,11234,3945,3946
+standard,sequential,8,12000,12000,0,0
+standard,hot,8,12000,4,0,4
+standard,scan_pollution,8,12000,2253,749,754
+standard,mixed,8,12000,10524,3867,3870
+standard,sequential,16,12000,12000,0,0
+standard,hot,16,12000,4,0,4
+standard,scan_pollution,16,12000,2253,746,754
+standard,mixed,16,12000,9002,3639,3646
+Public API checks passed
+Policy states passed: 1536
+PART C PASSED

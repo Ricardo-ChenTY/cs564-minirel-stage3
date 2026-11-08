@@ -1,0 +1,15 @@
+enhanced,sequential,4,12000,12000,0,0
+enhanced,hot,4,12000,4,0,4
+enhanced,scan_pollution,4,12000,6495,3483,3485
+enhanced,mixed,4,12000,11240,3926,3927
+enhanced,sequential,8,12000,12000,0,0
+enhanced,hot,8,12000,4,0,4
+enhanced,scan_pollution,8,12000,2252,748,753
+enhanced,mixed,8,12000,10493,3793,3797
+enhanced,sequential,16,12000,12000,0,0
+enhanced,hot,16,12000,4,0,4
+enhanced,scan_pollution,16,12000,2252,744,753
+enhanced,mixed,16,12000,9001,3489,3497
+Public API checks passed
+Policy states passed: 1536
+PART C PASSED
