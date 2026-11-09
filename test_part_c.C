@@ -1,5 +1,6 @@
 // Part C reproducible policy and persistence tests.
-// Team member names and student IDs must be added by the submitting team.
+// Group G2: Tianyi Chen (tchen532), Hua Zhou (hzhou397),
+// Tianrui Shang (NetID pending).
 #include <iostream>
 #include <vector>
 #include <string>

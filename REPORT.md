@@ -1,5 +1,15 @@
 # Stage 3 Buffer Manager Evaluation
 
+Group: G2
+
+| Team member | NetID | Email |
+| --- | --- | --- |
+| Tianyi Chen | tchen532 | tchen532@wisc.edu |
+| Hua Zhou | hzhou397 | hzhou397@wisc.edu |
+| Tianrui Shang | Pending | Pending |
+
+Tianrui Shang's NetID and email must be filled in before submission.
+
 ## Reproduction and environment
 
 Run `python3 run_part_c.py` from this directory. Python 3, make and g++ are required. The runner copies sources into separate temporary directories for each policy, applies a 120-second timeout per command, and saves build/test logs and workloads.csv under results/. The standard build uses -g -Wall; the enhanced build adds -DENHANCED_CLOCK. The original testbuf returns 1 on success, so the runner checks both that status and its success marker and rejects its failure marker.
@@ -58,4 +68,4 @@ For the mixed workload at sixteen frames, enhanced total writes fall from 3,646 
 
 No sanitizer run, department-machine run, I/O fault injection, exhaustive invalid-descriptor testing or concurrency testing is claimed. The inherited disposePage helper clears cached state before confirming disk disposal and does not reject pinned pages. That helper was not modified or covered by the new tests; the normal flush/eviction paths were tested. The supplied I/O layer also constrains rollback of a failed first-page allocation.
 
-Before submission, the team must add authentic member names/student IDs where required in source comments, supply the actual group-name text file with repository URL, names, emails and accurate contributions, verify both TA invitations, and validate on the department platform. Tests, logs and CSV belong in the collaboration repository; the final Canvas ZIP contains only buf.C, the group-name .txt and REPORT.md inside the group directory.
+Team names and known NetIDs/emails are listed above and in the buf.C header. G2.txt contains the repository URL, team details and contributions. Before submission, fill in Tianrui Shang's NetID/email, verify both TA invitations, and validate on the department platform. Tests, logs and CSV belong in the collaboration repository; the final Canvas ZIP contains only G2/buf.C, G2/G2.txt and G2/REPORT.md. Regenerate the ZIP after filling in the missing information.

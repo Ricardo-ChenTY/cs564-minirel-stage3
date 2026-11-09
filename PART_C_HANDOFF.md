@@ -2,12 +2,12 @@
 
 运行 python3 run_part_c.py 可重新生成 results 中的日志和 CSV。
 新增文件为 test_part_c.C、run_part_c.py、REPORT.md、此说明和 results/。
-同目录课程源文件用于独立复现，buf.C 与收到的版本完全一致。
+同目录课程源文件用于独立复现；buf.C 的功能实现保留原样，仅在开头补充组员信息。
 
-把新增文件放入你们已有仓库，阅读测试和报告、在系里 Unix 机器复跑后，用自己的账号提交实际完成的工作。不要把这里的本地生成时间或 ZIP 当作 Git 提交历史，也不要把他人的 A/B 实现归入自己的贡献。
+这些文件现已加入本仓库。正式提交前仍需在系里 Unix 机器复跑。Git 提交历史保留各部分的原始作者记录。
 
-建议贡献说明按真实参与情况填写，例如负责集成验证、补充策略和 API 测试、运行对比实验、核对实验报告。提交说明应如实反映使用辅助工具的情况并符合课程要求。
+组员信息和各部分贡献见 G2.txt；buf.C 和 REPORT.md 开头已补上姓名及已知 NetID/邮箱。Tianrui Shang 的 NetID 和邮箱仍待补齐。
 
-README 中已有额外测试结果属于原作者的历史声明，本次报告只使用 results 中可复现的数据。PART_A.md 中“allocBuf 为空”的旧进度描述需要组员同步更新。
+README 中较早的 Part B 测试结果属于原作者的历史声明，本次报告只使用 results 中可复现的数据。PART_A.md 已标注为合并前的历史交接记录。
 
-这份目录是可复现的 C 部分工作包。正式组名、姓名、邮箱、学号尚未提供，未生成带虚构身份的提交文件。最终 Canvas 压缩包只放组目录下的 buf.C、组名.txt、REPORT.md。确认 qbush1 和 madmtang 的邀请状态并按截止时间提交。
+最终 Canvas 压缩包只放 G2/ 目录下的 buf.C、G2.txt 和 REPORT.md；打包命令见 README.md。补齐 Tianrui Shang 的信息后重新打包。另需确认 qbush1 和 madmtang 的邀请状态并在系里平台验证后提交。

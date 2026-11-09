@@ -1,0 +1,38 @@
+CS 564 - Minirel Stage 3
+Group: G2
+Repository: https://github.com/Ricardo-ChenTY/cs564-minirel-stage3
+
+Team members
+------------
+Tianyi Chen
+  NetID: tchen532
+  Email: tchen532@wisc.edu
+
+Hua Zhou
+  NetID: hzhou397
+  Email: hzhou397@wisc.edu
+
+Tianrui Shang
+  NetID: Pending
+  Email: Pending
+
+Contributions
+-------------
+Tianyi Chen - Part A: readPage, unPinPage, allocPage, flushFile, and
+  destructor implementation; page access, pinning, allocation and cleanup.
+Hua Zhou - Part B: Standard Clock and Enhanced Second-Chance in allocBuf,
+  compile-time policy selection, and replacement-policy validation.
+Tianrui Shang - Part C: integration review, reproducible public API and
+  policy-state tests, comparison workloads, experiment results and report.
+
+Submission contents
+-------------------
+G2/buf.C
+G2/G2.txt
+G2/REPORT.md
+
+Remaining checks
+----------------
+Fill in Tianrui Shang's NetID and email in this file, buf.C and REPORT.md.
+Confirm TA repository access and rerun on the department platform.
+Regenerate the submission ZIP after updating any submission file.

@@ -2,15 +2,25 @@
 
 Private team repository for the dual-policy buffer manager assignment.
 
+Group: **G2**
+
+| Team member | NetID | Email |
+| --- | --- | --- |
+| Tianyi Chen | tchen532 | tchen532@wisc.edu |
+| Hua Zhou | hzhou397 | hzhou397@wisc.edu |
+| Tianrui Shang | Pending | Pending |
+
+The group information and contribution statement are in [G2.txt](G2.txt), a plain-text file. Tianrui Shang's NetID and email remain to be supplied.
+
 ## Status and responsibilities
 
 | Part | Scope | Status |
 | --- | --- | --- |
 | A — Ricardo-ChenTY - Tianyi Chen | `readPage`, `unPinPage`, `allocPage`, `flushFile`, destructor | Implemented and reviewed with the completed allocator |
 | B — Damaolucky - Hua Zhou | Standard Clock and Enhanced Second-Chance in `allocBuf`; compile-time policy selection | Implemented and locally validated |
-| C | Final integration review, empirical evaluation report, team information and submission packaging | Pending |
+| C — Tianrui Shang | Final integration review, reproducible tests, comparison workloads and evaluation report | Tests and report included; department validation pending |
 
-This Part B contribution updates only `buf.C` and this README. Both replacement policies are implemented in the same `buf.C`. The five Part A methods, `buf.h`, the supporting I/O/hash/page implementations, the supplied makefile and `testbuf.C` are unchanged.
+Parts A and B are integrated in `buf.C`. Part C adds `test_part_c.C`, `run_part_c.py`, [REPORT.md](REPORT.md) and reproducible evidence under `results/`. The supplied headers, supporting I/O/hash/page implementations, makefile and `testbuf.C` remain unchanged.
 
 [PART_A.md](PART_A.md) records the earlier Part A handoff. Its references to an empty `allocBuf()` describe the state before this Part B implementation.
 
@@ -66,7 +76,7 @@ make CXXFLAGS="-g -Wall -DENHANCED_CLOCK"
 
 The supplied `testbuf` returns exit code **1 even on success**. Check for the final `Passed all tests.` message and the absence of `TEST DID NOT PASS`. Run `make clean` when switching policies because the supplied makefile does not track compiler-flag changes.
 
-## Local validation performed
+## Earlier Part B validation
 
 The following checks passed for both policy configurations on macOS 14.4 with Apple Clang 15.0.0 (`g++` resolves to Apple Clang on this machine):
 
@@ -78,15 +88,34 @@ The following checks passed for both policy configurations on macOS 14.4 with Ap
 | Workload checks | 21 runs per policy; 504,000 validated page accesses in total, with final disk contents checked against a version oracle |
 | Sanitizer rerun | The original tests, regressions and workloads pass with AddressSanitizer and UndefinedBehaviorSanitizer |
 
-The additional test harness, generated logs, workload CSV files and walkthrough are local development materials and are **not included in this two-file contribution**. The build commands above reproduce the supplied tests; they do not reproduce the additional checks. Part C should obtain those materials or provide its own reproducible tests and experiment data for the final evaluation.
+The earlier Part B test harness and walkthrough are not included in this repository, so the checks in this section are historical author-reported results. Part C provides a separate checked-in test suite and experiment data; [REPORT.md](REPORT.md) describes only that reproducible evidence.
 
 Sanitizer builds used `-fwrapv` only for the unchanged `db.C`, whose filename hash overflows signed integers. Other units, including `buf.C`, retained full sanitizer checks. Leak detection was disabled. These results do not cover the department's Linux/GNU g++ environment or hidden autograder tests.
 
-## Part C handoff
+## Reproduce the integrated evaluation
 
-1. Validate the final integrated version under both compiler configurations, including the department's toolchain where available.
-2. Review the inherited `disposePage()` helper's edge cases: it does not reject pinned pages and clears cached state before disk disposal is known to have succeeded. It is unchanged from the starter and is outside the five assigned Part A methods and the Part B allocator. If hardened, add regression coverage for these cases.
-3. Run reproducible adversarial tests and comparison workloads. Write `REPORT.md` explaining the setup, correctness checks, misses/reads, writes including final flush, policy tradeoffs and limitations.
-4. Complete team information and individual contributions consistent with Git history; confirm TA access, prepare the required submission ZIP and upload it to Canvas.
+```sh
+python3 run_part_c.py
+```
+
+The runner builds both policies in isolated temporary directories and runs the supplied tests, public API checks, 1,536 policy states per policy, and 24 comparison workloads. It refreshes the logs and CSV under `results/`. See [REPORT.md](REPORT.md) for measured results and limitations.
+
+## Submission packaging
+
+The submission archive contains only these three files under `G2/`: `buf.C`, `G2.txt` and `REPORT.md`. From the repository root, this command creates `G2.zip` in the parent directory:
+
+```sh
+python3 - <<'PY'
+from pathlib import Path
+from zipfile import ZipFile, ZIP_DEFLATED
+with ZipFile(Path('..') / 'G2.zip', 'w', ZIP_DEFLATED) as archive:
+    for name in ('buf.C', 'G2.txt', 'REPORT.md'):
+        archive.write(name, 'G2/' + name)
+PY
+```
+
+Before uploading to Canvas, fill in Tianrui Shang's NetID/email in all three files, validate both policies on the department platform, and confirm TA repository access. Regenerate the ZIP after any changes.
+
+The inherited `disposePage()` helper does not reject pinned pages and clears cached state before disk disposal is known to have succeeded. It remains unchanged from the starter and is outside the five assigned Part A methods and the Part B allocator. Part C documents this limitation; its tests do not cover that helper's failure cases.
 
 Other inherited API limitations remain: disk-first allocation cannot always roll back the first user page, and `File::close()` ignores flush errors. Callers should unpin pages and explicitly check `flushFile()` before closing the last file reference.

@@ -1,5 +1,7 @@
 # Part A 交接说明
 
+> 历史交接记录：以下内容描述 Part B 合并前的状态。当前 `buf.C` 已集成 A/B，C 的测试与报告也已加入；当前进度和提交说明见 `README.md`，实验结果见 `REPORT.md`。
+
 ## 已完成
 
 - `readPage()`：命中时增加 pin count、设置 refbit；未命中时调用 `allocBuf()`，读取页面、加入 hash table，并返回 pinned 页面。
