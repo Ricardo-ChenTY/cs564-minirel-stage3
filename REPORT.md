@@ -6,9 +6,7 @@ Group: G2
 | --- | --- | --- |
 | Tianyi Chen | tchen532 | tchen532@wisc.edu |
 | Hua Zhou | hzhou397 | hzhou397@wisc.edu |
-| Tianrui Shang | Pending | Pending |
-
-Tianrui Shang's NetID and email must be filled in before submission.
+| Tianrui Shang | tshang7 | tshang7@wisc.edu |
 
 ## Reproduction and environment
 
@@ -68,4 +66,4 @@ For the mixed workload at sixteen frames, enhanced total writes fall from 3,646 
 
 No sanitizer run, department-machine run, I/O fault injection, exhaustive invalid-descriptor testing or concurrency testing is claimed. The inherited disposePage helper clears cached state before confirming disk disposal and does not reject pinned pages. That helper was not modified or covered by the new tests; the normal flush/eviction paths were tested. The supplied I/O layer also constrains rollback of a failed first-page allocation.
 
-Team names and known NetIDs/emails are listed above and in the buf.C header. G2.txt contains the repository URL, team details and contributions. Before submission, fill in Tianrui Shang's NetID/email, verify both TA invitations, and validate on the department platform. Tests, logs and CSV belong in the collaboration repository; the final Canvas ZIP contains only G2/buf.C, G2/G2.txt and G2/REPORT.md. Regenerate the ZIP after filling in the missing information.
+Team names and NetIDs/emails are listed above and in the buf.C header. G2.txt contains the repository URL, team details and contributions. Before submission, verify both TA invitations and validate on the department platform. Tests, logs and CSV belong in the collaboration repository; the final Canvas ZIP contains only G2/buf.C, G2/G2.txt and G2/REPORT.md. Regenerate the ZIP after any changes to these files.

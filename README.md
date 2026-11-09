@@ -8,9 +8,9 @@ Group: **G2**
 | --- | --- | --- |
 | Tianyi Chen | tchen532 | tchen532@wisc.edu |
 | Hua Zhou | hzhou397 | hzhou397@wisc.edu |
-| Tianrui Shang | Pending | Pending |
+| Tianrui Shang | tshang7 | tshang7@wisc.edu |
 
-The group information and contribution statement are in [G2.txt](G2.txt), a plain-text file. Tianrui Shang's NetID and email remain to be supplied.
+The group information and contribution statement are in [G2.txt](G2.txt), a plain-text file.
 
 ## Status and responsibilities
 
@@ -114,7 +114,7 @@ with ZipFile(Path('..') / 'G2.zip', 'w', ZIP_DEFLATED) as archive:
 PY
 ```
 
-Before uploading to Canvas, fill in Tianrui Shang's NetID/email in all three files, validate both policies on the department platform, and confirm TA repository access. Regenerate the ZIP after any changes.
+Before uploading to Canvas, validate both policies on the department platform and confirm TA repository access. Regenerate the ZIP after any changes.
 
 The inherited `disposePage()` helper does not reject pinned pages and clears cached state before disk disposal is known to have succeeded. It remains unchanged from the starter and is outside the five assigned Part A methods and the Part B allocator. Part C documents this limitation; its tests do not cover that helper's failure cases.
 

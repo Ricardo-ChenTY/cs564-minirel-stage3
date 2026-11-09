@@ -2,7 +2,7 @@
 // CS 564 Stage 3 - Group G2
 // Tianyi Chen   | NetID: tchen532 | Email: tchen532@wisc.edu
 // Hua Zhou      | NetID: hzhou397 | Email: hzhou397@wisc.edu
-// Tianrui Shang | NetID: pending | Email: pending
+// Tianrui Shang | NetID: tshang7  | Email: tshang7@wisc.edu
 // Part A: page access, pinning, allocation, file flushing, and cleanup.
 // Part B: Standard Clock by default; -DENHANCED_CLOCK selects Enhanced Clock.
 

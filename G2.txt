@@ -13,8 +13,8 @@ Hua Zhou
   Email: hzhou397@wisc.edu
 
 Tianrui Shang
-  NetID: Pending
-  Email: Pending
+  NetID: tshang7
+  Email: tshang7@wisc.edu
 
 Contributions
 -------------
@@ -33,6 +33,5 @@ G2/REPORT.md
 
 Remaining checks
 ----------------
-Fill in Tianrui Shang's NetID and email in this file, buf.C and REPORT.md.
 Confirm TA repository access and rerun on the department platform.
 Regenerate the submission ZIP after updating any submission file.

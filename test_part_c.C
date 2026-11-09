@@ -1,6 +1,6 @@
 // Part C reproducible policy and persistence tests.
 // Group G2: Tianyi Chen (tchen532), Hua Zhou (hzhou397),
-// Tianrui Shang (NetID pending).
+// Tianrui Shang (tshang7).
 #include <iostream>
 #include <vector>
 #include <string>
