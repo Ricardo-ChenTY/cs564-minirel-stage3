@@ -1,0 +1,30 @@
+{
+  "timestamp_utc": "2026-11-09T03:58:25.369664+00:00",
+  "platform": "macOS-14.4-arm64-arm-64bit",
+  "macos": "14.4",
+  "compiler": "Apple clang version 15.0.0 (clang-1500.3.9.4)",
+  "sanitizers": true,
+  "db_only_fwrapv": true,
+  "leak_detection": false,
+  "base_flags": "-g -Wall -O1 -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all",
+  "runner_sha256": "426c51be75bdd8317d1b9fb34263c499b0d7f47ff290ee84a211db5fb8da6433",
+  "source_sha256": {
+    "buf.C": "f705b0e3f4f80c049b2a68d691b0666cf437ecd5ec1a6a25a281250d08b3271b",
+    "buf.h": "1432e8d5a2e77f5a743f5f3da957c3ddff0ead0f5e359cd32c6e4daa93ac646c",
+    "db.C": "ac46452a3d17f90852ada602bf55d839e9b4c276fa525def9a284d1347633c12",
+    "db.h": "dddfd37a88ed2c0b5c3b549be60079a0fa4c9441a13eaf44018726169e60870e",
+    "bufHash.C": "3f1fe38622db0066e8baef078db7b27d949bd7249ac82e874339123c8405dcdc",
+    "page.C": "d8e87d3cc75dde180cdf00909e8ff1e934dc91bf0eefba6cc1230280500b5aa9",
+    "page.h": "7e627e6d63cd1f4d25923cd531d21002ca4e55ba240b47612f3e564e0cfac7be",
+    "error.C": "5715dbb1ef3308c0054147c972a8953d2859b79d111fe40f6998299bad8ed03e",
+    "error.h": "4f142a5173237fc05f005ebebefa374fc982fff19a804af7949534d7fd3e8e10",
+    "testbuf.C": "d0a245998fe8751b1fc0c1811a5e450b2ed192cddb48766b6c8a0cbfc84e9e53",
+    "test_part_c.C": "b91bd52a1ca0da4e11bf3d17e81d933bd3af034e455c1fbe754ddbcfe71ff46a",
+    "makefile": "9191b88a61d7cf497b7e97a0804d2e156700e75187f31a111ab417840e93243c"
+  },
+  "passed": true,
+  "workload_runs": 24,
+  "policy_states_per_policy": 1536,
+  "hand_start_checks_per_policy": 3,
+  "disposal_scenarios_per_policy": 7
+}

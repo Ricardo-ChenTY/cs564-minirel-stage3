@@ -11,5 +11,7 @@ standard,hot,16,12000,4,0,4
 standard,scan_pollution,16,12000,2253,746,754
 standard,mixed,16,12000,9002,3639,3646
 Public API checks passed
+Clock-hand start checks passed: 3
+Disposal scenarios passed: 7
 Policy states passed: 1536
 PART C PASSED

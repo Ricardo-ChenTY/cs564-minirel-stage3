@@ -5,6 +5,7 @@
 // Tianrui Shang | NetID: tshang7  | Email: tshang7@wisc.edu
 // Part A: page access, pinning, allocation, file flushing, and cleanup.
 // Part B: Standard Clock by default; -DENHANCED_CLOCK selects Enhanced Clock.
+// Description: Manages cached database pages, pinning, dirty-page writeback, and page replacement.
 
 #include <memory.h>
 #include <unistd.h>
@@ -92,9 +93,8 @@ const Status BufMgr::allocBuf(int & frame)
     int victim = -1;
 
 #ifdef ENHANCED_CLOCK
-    // The starter hand denotes the last examined frame. Advance once so
-    // a new pool (hand == numBufs - 1) starts at frame 0, like Standard Clock.
-    advanceClock();
+    // Enhanced Pass 1 starts at the current clock hand, as specified.
+    // Keep the provided constructor's initial hand and inspect it first.
     // A complete Pass 2 clears reference bits. A second pair of passes then
     // finds a victim if any frame is unpinned: at most four complete sweeps.
     for (int round = 0; round < 2 && victim == -1; ++round) {
@@ -286,22 +286,40 @@ const Status BufMgr::allocPage(File* file, int& pageNo, Page*& page)
     return OK;
 }
 
-const Status BufMgr::disposePage(File* file, const int pageNo) 
+// Dispose an unpinned page. Preserve cached data if the disk operation fails.
+// Return PAGEPINNED for a pinned resident page; propagate I/O/hash errors.
+const Status BufMgr::disposePage(File* file, const int pageNo)
 {
-    // see if it is in the buffer pool
-    Status status = OK;
-    int frameNo = 0;
-    status = hashTable->lookup(file, pageNo, frameNo);
-    if (status == OK)
-    {
-        // clear the page
-        bufTable[frameNo].Clear();
-    }
-    status = hashTable->remove(file, pageNo);
+    if (file == NULL)
+        return BADFILEPTR;
+    if (pageNo < 1)
+        return BADPAGENO;
 
-    // deallocate it in the file
-    return file->disposePage(pageNo);
+    int frame = -1;
+    Status lookup = hashTable->lookup(file, pageNo, frame);
+    if (lookup != OK && lookup != HASHNOTFOUND)
+        return lookup;
+    if (lookup == OK) {
+        if (!bufTable[frame].valid)
+            return BADBUFFER;
+        if (bufTable[frame].pinCnt > 0)
+            return PAGEPINNED;
+    }
+
+    Status status = file->disposePage(pageNo);
+    if (status != OK)
+        return status;
+
+    if (lookup == OK) {
+        status = hashTable->remove(file, pageNo);
+        if (status != OK)
+            return status;
+        bufTable[frame].Clear();
+        bufTable[frame].refbit = false;
+    }
+    return OK;
 }
+
 
 // Flush/remove this file's cached pages, returning PAGEPINNED before any
 // changes if a page is pinned. Retain a frame when its write/removal fails.
