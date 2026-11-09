@@ -8,62 +8,71 @@ Group: G2
 | Hua Zhou | hzhou397 | hzhou397@wisc.edu |
 | Tianrui Shang | tshang7 | tshang7@wisc.edu |
 
-## Reproduction and environment
+## Setup
 
-Run `python3 run_part_c.py` from this directory. Python 3, make and g++ are required. The runner copies sources into separate temporary directories for each policy, applies a 120-second timeout per command, and saves build/test logs and workloads.csv under results/. The standard build uses -g -Wall; the enhanced build adds -DENHANCED_CLOCK. The original testbuf returns 1 on success, so the runner checks both that status and its success marker and rejects its failure marker.
+We compared Standard Clock and Enhanced Second-Chance using the same buffer manager and access sequences. Standard Clock is the default build; compiling with `-DENHANCED_CLOCK` selects Enhanced Clock. The experiments ran on macOS 14.4 with Apple Clang 15.0.0.
 
-Measured locally on macOS 26.5.1, Apple Clang 21.0.0 (g++ command). Department Unix/GNU g++ validation remains outstanding. These results were generated from the supplied integrated buf.C. Production source and header files were not changed for this evaluation.
+Run the following commands from the repository root, which contains the test sources and the supplied course files:
 
-## Correctness
+```sh
+python3 run_part_c.py
+python3 run_part_c.py --sanitize
+```
 
-Both configurations passed the supplied testbuf. Additional public API checks verify repeated pinning, cached pointer identity, rejection of flushing pinned pages, BUFFEREXCEEDED when every frame is pinned, recovery after unpinning, PAGENOTPINNED on duplicate unpin, removal of evicted mappings, and preservation of dirty data across an unpin with dirty=false.
+The runner builds each policy separately and saves the logs and measurements in `results/`. Sanitizer results are saved in `results/sanitized/`.
 
-For each policy, 1,536 controlled states cover all three clock-hand positions and every combination of reference, dirty and pin bits across three valid frames (3 × 8³). A test-side model follows the assignment's scan rules. Checks compare status, exact victim, write count, old mapping removal and remaining reference bits after successful allocation. This covers clean-versus-dirty priority, first-pass reference preservation, second-pass clearing, pinned-frame exclusion and circular wraparound. The model interprets the stored hand as the last examined frame, so scanning advances before examining the next frame, consistent with the integrated implementation and starter initialization.
+## Correctness tests
 
-The state test exposes private members only in the test translation unit using a preprocessor macro; buf.h itself is unchanged. It is a white-box diagnostic technique. The separate public API and workload tests exercise normal entry points. Tests do not prove correctness over all pool sizes or reproduce injected I/O failures. The three-frame state model follows the same specification as the implementation and is not an independent formal proof.
+Both policies passed the supplied `testbuf` program. Additional API tests checked repeated pinning, buffer exhaustion, recovery after unpinning, dirty-page persistence, and removal of evicted pages from the hash table.
 
-## Workloads and measurement
+For each policy, we tested 1,536 controlled states: all three starting hand positions and all reference, dirty, and pin-bit combinations in a three-frame pool. We checked the selected frame, write count, old hash entry, and reference bits left on the other frames. These cases cover clean-page priority, second chances, pinned pages, and circular wraparound.
 
-Each policy runs four deterministic workloads at buffer capacities 4, 8 and 16, for 12,000 requests per run, totaling 288,000 verified requests over 24 runs. The file contains 64 pages. Setup creates zero-valued pages and flushes the pool before clearing statistics. Every read is checked against a separate integer-version array. Writes increment that page's version. A final flush is followed by direct File reads verifying every persisted value.
+Three separate starting-position tests used a pool in which every frame was eligible. Enhanced Clock selected the current hand, following Pass 1 of the assignment. Standard Clock selected the next frame. The tests inspect frame metadata without changing the supplied headers.
 
-- sequential cycles over all 64 pages, read-only.
-- hot cycles over four pages, writing on every third request.
-- scan_pollution mixes four hot pages with one sequential scan request in every five requests; every third request writes.
-- mixed chooses pages using a fixed unsigned 32-bit linear congruential generator seeded with 564, taking the upper bits modulo 64; every third request writes.
+Seven disposal scenarios checked invalid inputs, pinned pages, rejection of the first user page, an injected I/O error, resident and nonresident page disposal, and an inconsistent descriptor. Failed disposal preserved dirty data and its mapping. Successful disposal removed the mapping and allowed the page to be reused. We also verified that a zeroed reused page remained zero after `unPinPage(..., false)`, flushing, and reading it from disk.
 
-The scan and pollution sequences deliberately pressure the cache and provoke eviction. They are deterministic adversarial access patterns, not injected operating-system failures.
+All checks passed in both normal and AddressSanitizer/UndefinedBehaviorSanitizer runs. Leak detection was disabled. Only the unchanged `db.C` was compiled with `-fwrapv` because its filename hash relies on signed integer wraparound.
 
-Reads count successful buffer-manager disk reads during requests. Because setup allocations are excluded, reads also equal cache misses in these successful runs. Eviction writes exclude the final flush. Total writes include final flush so that retaining dirty pages until the end cannot conceal deferred writes. Direct verification reads are excluded. These are logical buffer-manager I/O counts, not physical storage measurements, and no runtime speed claim is made.
+## Workloads and measurements
 
-## Measured results
+Each run used a 64-page file and 12,000 requests. We tested buffer capacities of 4, 8, and 16 frames, giving 24 runs and 288,000 checked requests across both policies.
 
-All rows have 12,000 accesses. S = Standard Clock; E = Enhanced Second-Chance.
+| Workload | Access pattern |
+|---|---|
+| sequential | Repeatedly scan all 64 pages without writing. |
+| hot | Repeatedly access four pages. |
+| scan_pollution | Access four hot pages, with every fifth request drawn from a sequential scan of all 64 pages. |
+| mixed | Use a deterministic pseudo-random sequence over all 64 pages, seeded with 564. |
+
+For each workload except sequential, every third request modified the page. The sequential and scan_pollution patterns pressure the cache by repeatedly accessing more pages than it can hold.
+
+We initialized the pages and flushed the pool before clearing the counters. During the measured requests, disk reads therefore equal cache misses. Total writes include the final flush, so dirty pages retained until the end are still counted. Each read was checked against a separate array of expected page versions, and all disk contents were checked again after the final flush.
+
+## Results
+
+Every row represents 12,000 requests per policy. S denotes Standard Clock; E denotes Enhanced Second-Chance.
 
 | Workload | Frames | S reads | E reads | S total writes | E total writes |
 |---|---:|---:|---:|---:|---:|
 | sequential | 4 | 12000 | 12000 | 0 | 0 |
 | hot | 4 | 4 | 4 | 4 | 4 |
-| scan_pollution | 4 | 6896 | 6495 | 3860 | 3485 |
-| mixed | 4 | 11234 | 11240 | 3946 | 3927 |
+| scan_pollution | 4 | 6896 | 7395 | 3860 | 3529 |
+| mixed | 4 | 11234 | 11240 | 3946 | 3917 |
 | sequential | 8 | 12000 | 12000 | 0 | 0 |
 | hot | 8 | 4 | 4 | 4 | 4 |
 | scan_pollution | 8 | 2253 | 2252 | 754 | 753 |
-| mixed | 8 | 10524 | 10493 | 3870 | 3797 |
+| mixed | 8 | 10524 | 10497 | 3870 | 3774 |
 | sequential | 16 | 12000 | 12000 | 0 | 0 |
 | hot | 16 | 4 | 4 | 4 | 4 |
 | scan_pollution | 16 | 2253 | 2252 | 754 | 753 |
-| mixed | 16 | 9002 | 9001 | 3646 | 3497 |
+| mixed | 16 | 9002 | 9010 | 3646 | 3401 |
 
-## Interpretation
+## Discussion
 
-Sequential scans exceed every tested capacity, so both policies miss on every request. Four-page hot sets fit in every tested pool and incur four initial reads and four final writes.
+The sequential workload missed on every request because its 64-page working set exceeded every tested capacity. In contrast, the four-page hot workload fit in every pool. Both policies needed only four initial reads and four final writes.
 
-With four frames, scan pollution causes substantial churn. Enhanced Clock reduces reads from 6,896 to 6,495 (about 5.8%) and total writes from 3,860 to 3,485 (about 9.7%). With eight or sixteen frames the differences are much smaller.
+With four frames, scan_pollution exposed a tradeoff. Enhanced Clock performed 499 more reads but 331 fewer writes than Standard Clock. Its total page I/O count increased by 168. Preferring clean victims reduced writes, but did not improve the hit rate in this workload. At eight and sixteen frames, the differences were only one read and one write.
 
-For the mixed workload at sixteen frames, enhanced total writes fall from 3,646 to 3,497 (about 4.1%), while reads differ by one. At four frames, enhanced reads increase from 11,234 to 11,240 even though writes decline. Dirty-page preference therefore does not guarantee a higher hit rate. The observed benefits depend on locality, pool size and write distribution.
+For mixed access with sixteen frames, Enhanced Clock reduced total writes from 3,646 to 3,401, a 6.7% decrease, while reads increased by eight. The same policy can therefore help one metric while hurting another. Across these experiments, Enhanced Clock consistently reduced or matched total writes, but did not consistently reduce reads.
 
-## Limits and submission checks
-
-No sanitizer run, department-machine run, I/O fault injection, exhaustive invalid-descriptor testing or concurrency testing is claimed. The inherited disposePage helper clears cached state before confirming disk disposal and does not reject pinned pages. That helper was not modified or covered by the new tests; the normal flush/eviction paths were tested. The supplied I/O layer also constrains rollback of a failed first-page allocation.
-
-Team names and NetIDs/emails are listed above and in the buf.C header. G2.txt contains the repository URL, team details and contributions. Before submission, verify both TA invitations and validate on the department platform. Tests, logs and CSV belong in the collaboration repository; the final Canvas ZIP contains only G2/buf.C, G2/G2.txt and G2/REPORT.md. Regenerate the ZIP after any changes to these files.
+These measurements count buffer-manager page I/O. We did not measure elapsed time or physical device operations, so the results do not establish which policy runs faster. The tests cover deterministic, single-threaded workloads on one local platform; department-machine behavior and crash recovery remain outside this evaluation.

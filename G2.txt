@@ -1,6 +1,6 @@
+Repository: https://github.com/Ricardo-ChenTY/cs564-minirel-stage3
 CS 564 - Minirel Stage 3
 Group: G2
-Repository: https://github.com/Ricardo-ChenTY/cs564-minirel-stage3
 
 Team members
 ------------
