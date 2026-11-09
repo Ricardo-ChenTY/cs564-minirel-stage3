@@ -24,14 +24,3 @@ Hua Zhou - Part B: Standard Clock and Enhanced Second-Chance in allocBuf,
   compile-time policy selection, and replacement-policy validation.
 Tianrui Shang - Part C: integration review, reproducible public API and
   policy-state tests, comparison workloads, experiment results and report.
-
-Submission contents
--------------------
-G2/buf.C
-G2/G2.txt
-G2/REPORT.md
-
-Remaining checks
-----------------
-Confirm TA repository access and rerun on the department platform.
-Regenerate the submission ZIP after updating any submission file.
