@@ -1,4 +1,4 @@
-Repository: https://github.com/Ricardo-ChenTY/cs564-minirel-stage3
+Github Repository: https://github.com/Ricardo-ChenTY/cs564-minirel-stage3
 CS 564 - Minirel Stage 3
 Group: G2
 
@@ -21,6 +21,7 @@ Contributions
 Tianyi Chen - Part A: readPage, unPinPage, allocPage, flushFile, and
   destructor implementation; page access, pinning, allocation and cleanup.
 Hua Zhou - Part B: Standard Clock and Enhanced Second-Chance in allocBuf,
-  compile-time policy selection, and replacement-policy validation.
+  compile-time policy selection, replacement-policy validation, and
+  page-disposal error handling.
 Tianrui Shang - Part C: integration review, reproducible public API and
   policy-state tests, comparison workloads, experiment results and report.
